@@ -3,14 +3,14 @@ import { useGlobal } from '../context/GlobalContext';
 import toast from 'react-hot-toast';
 import './Blogs.css';
 
-import blogHero from '../imgs/blog.png';
-import story1 from '../imgs/div.png';
-import story2 from '../imgs/div-1.png';
-import story3 from '../imgs/div-2.png';
-import topic1 from '../imgs/Container1.png';
-import topic2 from '../imgs/Container2.png';
-import topic3 from '../imgs/Container3.png';
-import topic4 from '../imgs/Container4.png';
+import blogHero from '../imgs/blog.webp';
+import story1 from '../imgs/div.webp';
+import story2 from '../imgs/div-1.webp';
+import story3 from '../imgs/div-2.webp';
+import topic1 from '../imgs/Container1.webp';
+import topic2 from '../imgs/Container2.webp';
+import topic3 from '../imgs/Container3.webp';
+import topic4 from '../imgs/Container4.webp';
 
 const Blogs = () => {
     const { isAr } = useGlobal();

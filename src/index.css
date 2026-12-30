@@ -1,6 +1,7 @@
 @font-face {
     font-family: 'Zain Mob';
     src: url('./fonts/zain-Regular-mob.ttf') format('truetype');
+    font-display: swap;
     font-weight: 400;
     font-style: normal;
 }
@@ -8,20 +9,18 @@
 @font-face {
     font-family: 'Zain Mob';
     src: url('./fonts/alfont_com_ZAIN-mob-variable-800.ttf') format('truetype');
+    font-display: swap;
     font-weight: 700 900;
     font-style: normal;
 }
 
-@import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@200..900&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&display=swap');
 
 :root {
     --darkbg: #010422;
     --lightblue: #A3D6FF;
     --white: #FFFFFF;
     --cardbg: rgba(255, 255, 255, 0.1);
-    --bg-img: url('./imgs/bg.png');
+    --bg-img: url('./imgs/bg.webp');
     --titlefont: "Instrument Serif", serif;
     --subtitlefont: "General Sans", sans-serif;
     --numbersfont: "Unbounded", sans-serif;

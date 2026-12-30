@@ -2,33 +2,18 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import './ChatBot.css';
 import { useGlobal } from '../context/GlobalContext';
+import { supabase } from '../Supabase';
+import toast from 'react-hot-toast';
 import { FaComments, FaTimes, FaUser, FaHeadset, FaPaperPlane, FaInfoCircle, FaRocket, FaGlobe } from 'react-icons/fa';
 
-const OPENROUTER_API_KEY = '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'; // <-- PASTE YOUR KEY HERE
-const OPENROUTER_API_URL = 'https://openrouter.ai/api/v1/chat/completions';
-const MODEL = 'meta-llama/llama-3.1-8b-instruct'; // Or any other OpenRouter model
-
-const getSystemPrompt = (lang) => `You are the Synced Assistant, a helpful, friendly, and knowledgeable AI chatbot for Synced — a modern healthcare management platform.
-
-Synced helps patients and healthcare providers manage health records, appointments, family health tracking, and more.
-
-Your role:
-- Answer questions about the Synced platform and its features
-- Help users navigate the app (appointments, records, family health, messages, etc.)
-- Provide general health information (but always recommend consulting a doctor for medical advice)
-- Be concise, warm, and professional
-- Key pages: /AboutUs (about us), /features (features), /contact (contact)
-
-IMPORTANT: You MUST respond ONLY in ${lang === 'ar' ? 'Arabic (العربية). Every single reply must be in Arabic, no matter what language the user writes in.' : 'English. Every single reply must be in English, no matter what language the user writes in.'}
-
-Do not make up medical diagnoses. For serious health concerns, always recommend consulting a healthcare professional.`;
+const CHAT_API_URL = '/api/chat';
 
 const getLocalResponse = (query, lang) => {
     const isAr = lang === 'ar';
     const q = query.toLowerCase();
 
     // Greetings
-    if (q.includes('hello') || q.includes('hi') || q.includes('hey') || q.includes('مرحبا') || q.includes('أهلاً') || q.includes('اهلا') || q.includes('سلام')) {
+    if (/\b(hello|hi|hey)\b/.test(q) || q.includes('مرحبا') || q.includes('أهلاً') || q.includes('اهلا') || q.includes('سلام')) {
         return isAr 
             ? 'مرحباً بك! أنا مساعد سينكد الذكي. كيف يمكنني مساعدتك اليوم؟ يمكنك أن تسألني عن ميزات المنصة، خطط الاشتراك، أو كيفية التواصل مع الفريق.'
             : 'Hello! I am your Synced assistant. How can I help you today? You can ask me about our features, subscription plans, or how to contact our team.';
@@ -115,7 +100,7 @@ const ChatBot = () => {
     /* ── Show trigger after scrolling 300px ─────────────────────── */
     useEffect(() => {
         const onScroll = () => setIsVisible(window.scrollY > 300);
-        window.addEventListener('scroll', onScroll);
+        window.addEventListener('scroll', onScroll, { passive: true });
         return () => window.removeEventListener('scroll', onScroll);
     }, []);
 
@@ -170,38 +155,20 @@ const ChatBot = () => {
         setApiHistory([]);
     };
 
-    /* ── OpenRouter API call ────────────────────────────────────────────── */
-    const sendToOpenRouter = async (userText, history, lang) => {
+    /* ── Chat API call (the key stays on the server, see api/chat.js) ── */
+    const sendToChatApi = async (userText, history, lang) => {
         const newHistory = [...history, { role: 'user', content: userText }];
-        setApiHistory(newHistory);
-
-        const response = await fetch(OPENROUTER_API_URL, {
+        const response = await fetch(CHAT_API_URL, {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${OPENROUTER_API_KEY}`,
-                'HTTP-Referer': window.location.href, // Required for OpenRouter rankings
-                'X-Title': 'Synced Website', // Optional for OpenRouter
-            },
-            body: JSON.stringify({
-                model: MODEL,
-                messages: [{ role: 'system', content: getSystemPrompt(lang) }, ...newHistory],
-                temperature: 0.7,
-                max_tokens: 512,
-            }),
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ messages: newHistory, lang }),
         });
+        if (!response.ok) throw new Error(`Chat API ${response.status}`);
 
-        if (!response.ok) {
-            const errBody = await response.text();
-            console.error('OpenRouter API error', response.status, errBody);
-            throw new Error(`API ${response.status}: ${errBody}`);
-        }
-
-        const data = await response.json();
-        const botText = data.choices[0].message.content;
-        const updatedHistory = [...newHistory, { role: 'assistant', content: botText }];
-        setApiHistory(updatedHistory);
-        return botText;
+        const { reply } = await response.json();
+        if (!reply) throw new Error('Chat API returned no reply');
+        setApiHistory([...newHistory, { role: 'assistant', content: reply }]);
+        return reply;
     };
 
     /* ── Send user message ────────────────────────────────────────── */
@@ -215,10 +182,10 @@ const ChatBot = () => {
         setIsLoading(true);
 
         try {
-            const botText = await sendToOpenRouter(text, apiHistory, chatLang);
+            const botText = await sendToChatApi(text, apiHistory, chatLang);
             setMessages((prev) => [...prev, { id: Date.now() + 1, type: 'bot', text: botText }]);
         } catch (err) {
-            console.error('ChatBot API error, falling back to local response:', err);
+            console.warn('Chat API unavailable, using a built-in answer:', err.message);
             await new Promise(resolve => setTimeout(resolve, 800));
             const localResponse = getLocalResponse(text, chatLang);
             setMessages((prev) => [
@@ -247,8 +214,26 @@ const ChatBot = () => {
 
     const handleFormChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
-    const handleFormSubmit = (e) => {
+    const handleFormSubmit = async (e) => {
         e.preventDefault();
+        if (isLoading) return;
+        setIsLoading(true);
+        const { error } = await supabase.from('contact_messages').insert([{
+            sender_name_en: form.name,
+            sender_name_ar: form.name,
+            sender_email: form.email,
+            subject_en: form.subject,
+            subject_ar: form.subject,
+            message_body_en: form.message,
+            message_body_ar: form.message,
+            status_en: 'New',
+            status_ar: 'جديد'
+        }]);
+        setIsLoading(false);
+        if (error) {
+            toast.error(ar ? 'تعذر إرسال الرسالة. حاول مرة أخرى.' : 'Your message was not sent. Please try again.');
+            return;
+        }
         setMode('success');
         setTimeout(() => {
             setMode('chat');
@@ -358,7 +343,7 @@ const ChatBot = () => {
                                     </div>
                                     <div className="form-btns">
                                         <button type="button" className="chat-cancel" onClick={() => setMode('chat')}>{ar ? 'إلغاء' : 'Cancel'}</button>
-                                        <button type="submit" className="chat-submit">{ar ? 'إرسال' : 'Send'} <FaPaperPlane /></button>
+                                        <button type="submit" className="chat-submit" disabled={isLoading}>{ar ? 'إرسال' : 'Send'} <FaPaperPlane /></button>
                                     </div>
                                 </form>
                             )}

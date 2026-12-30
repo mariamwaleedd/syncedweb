@@ -1,8 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './Features.css';
-import NavBar from '../common/NavBar';
-import Footer from '../common/Footer';
 import TopSections from '../common/TopSections';
 import { supabase, fetchWithCache } from '../Supabase';
 import { useGlobal } from '../context/GlobalContext';

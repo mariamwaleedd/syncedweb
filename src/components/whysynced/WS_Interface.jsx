@@ -1,4 +1,5 @@
 import React from 'react';
+import LazyModel from '../../common/LazyModel';
 import { useGlobal } from '../../context/GlobalContext';
 import { FaCheckCircle } from 'react-icons/fa';
 import iphoneModel from '../../3d/iphone_12_pro.glb';
@@ -27,7 +28,7 @@ const WS_Interface = () => {
                     </div>
                 </div>
                 <div className="ws-int-visual">
-                    <model-viewer
+                    <LazyModel
                         src={iphoneModel}
                         camera-controls
                         auto-rotate
@@ -39,7 +40,7 @@ const WS_Interface = () => {
                         loading="eager"
                         dir="ltr"
                         style={{ width: '60%', height: '100%' }}
-                    ></model-viewer>
+                    ></LazyModel>
                 </div>
             </div>
         </section>
