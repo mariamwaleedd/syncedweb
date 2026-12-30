@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import './CommandCenter.css';
 import { supabase, fetchWithCache } from '../Supabase';
+import LazyModel from '../common/LazyModel';
 import { useGlobal } from '../context/GlobalContext';
 
 import heartModel from '../3d/lowpoly_human_heart.glb';
@@ -61,7 +62,7 @@ const CommandCenter = () => {
                                 </div>
                                 <div className="metric-model">
                                     {models[idx] && (
-                                        <model-viewer 
+                                        <LazyModel 
                                             key={`${idx}-${isAr}`}
                                             src={models[idx]} 
                                             alt={isAr ? m.alt_ar : m.alt_en}
@@ -75,7 +76,7 @@ const CommandCenter = () => {
                                             dir="ltr"
                                             loading="eager"
                                             reveal="auto"
-                                        ></model-viewer>
+                                        ></LazyModel>
                                     )}
                                 </div>
                             </div>
@@ -85,7 +86,7 @@ const CommandCenter = () => {
 
                 <div className="cc-right">
                     <div className="anatomy-card">
-                        <model-viewer 
+                        <LazyModel 
                             key={`anatomy-${isAr}`}
                             src={anatomyModel} 
                             alt={isAr ? anatomyAlt.ar : anatomyAlt.en}
@@ -102,7 +103,7 @@ const CommandCenter = () => {
                             loading="eager"
                             reveal="auto"
                         >
-                        </model-viewer>
+                        </LazyModel>
                     </div>
                 </div>
             </div>

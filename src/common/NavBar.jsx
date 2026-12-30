@@ -13,6 +13,7 @@ const NavBar = () => {
     const [searchQuery, setSearchQuery] = useState('');
     const [isSearchOpen, setIsSearchOpen] = useState(false);
     const [searchData, setSearchData] = useState([]);
+    const [isSearchUsed, setIsSearchUsed] = useState(false);
     const searchRef = useRef(null);
 
     useEffect(() => {
@@ -23,13 +24,16 @@ const NavBar = () => {
                 { title_en: 'Plans & Pricing', title_ar: 'الخطط والأسعار', type: 'Page', link: '/plans' },
                 { title_en: 'Why Synced', title_ar: 'لماذا سينكد', type: 'Page', link: '/whysynced' },
                 { title_en: 'Features', title_ar: 'الميزات', type: 'Page', link: '/features' },
-                { title_en: 'FAQs', title_ar: 'الأسئلة الشائعة', type: 'Page', link: '/faq' },
+                { title_en: 'FAQs', title_ar: 'الأسئلة الشائعة', type: 'Page', link: '/FAQPage' },
                 { title_en: 'Application', title_ar: 'التطبيق', type: 'Page', link: '/application' },
             ];
             
             let dynamicData = [];
-            const { data: features } = await supabase.from('features').select('title_en, title_ar, desc_en, desc_ar');
-            const { data: faqs } = await supabase.from('faq_page').select('title_en, title_ar').eq('type', 'faq');
+            setSearchData(staticRoutes);
+            const [{ data: features }, { data: faqs }] = await Promise.all([
+                supabase.from('features').select('title_en, title_ar, desc_en, desc_ar'),
+                supabase.from('faq_page').select('title_en, title_ar').eq('type', 'faq'),
+            ]);
             
             if (features) {
                 dynamicData = [...dynamicData, ...features.map(f => ({
@@ -47,14 +51,16 @@ const NavBar = () => {
                     title_en: f.title_en,
                     title_ar: f.title_ar,
                     type: 'FAQ',
-                    link: `/faq`
+                    link: '/FAQPage'
                  }))];
             }
 
             setSearchData([...staticRoutes, ...dynamicData]);
         };
-        buildIndex();
-        
+        if (isSearchUsed) buildIndex();
+    }, [isSearchUsed]);
+
+    useEffect(() => {
         const handleClickOutside = (event) => {
             if (searchRef.current && !searchRef.current.contains(event.target)) {
                 setIsSearchOpen(false);
@@ -100,7 +106,7 @@ const NavBar = () => {
                         <li><Link to="/features" className={currentPath === "/features" ? "active-link" : ""}>{isAr ? 'الميزات' : 'Features'}</Link></li>
                         <li><Link to="/AboutUs" className={currentPath === "/AboutUs" ? "active-link" : ""}>{isAr ? 'عنا' : 'About'}</Link></li>
                         <li><Link to="/ContactUs" className={currentPath === "/ContactUs" ? "active-link" : ""}>{isAr ? 'اتصل بنا' : 'Contact'}</Link></li>
-                        <li><Link to="/plans" className={currentPath === "/plans" ? "active-link" : ""}>{isAr ? 'الأطباء' : 'Plans'}</Link></li>
+                        <li><Link to="/plans" className={currentPath === "/plans" ? "active-link" : ""}>{isAr ? 'الخطط' : 'Plans'}</Link></li>
                         <li><Link to="/whysynced" className={currentPath === "/whysynced" ? "active-link" : ""}>{isAr ? ' ليه Synced ' : 'Why Synced'}</Link></li>
                         <li><Link to="/blog" className={currentPath === "/blog" ? "active-link" : ""}>{isAr ? 'مدونة' : 'Blog'}</Link></li>
                         <li className="mobile-controls-item">
@@ -144,7 +150,7 @@ const NavBar = () => {
                         className="search-input" 
                         value={searchQuery}
                         onChange={handleSearchChange}
-                        onFocus={() => { if(searchQuery.trim()) setIsSearchOpen(true) }}
+                        onFocus={() => { setIsSearchUsed(true); if(searchQuery.trim()) setIsSearchOpen(true) }}
                     />
                     <button className="search-btn">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

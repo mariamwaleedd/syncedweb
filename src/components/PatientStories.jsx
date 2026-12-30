@@ -79,6 +79,8 @@ const PatientStories = () => {
             setIsModalOpen(false);
             setNewReview({ name: '', role: '', content: '', rating: 5 });
             toast.success(isAr ? "شكراً لك! مراجعتك قيد المراجعة." : "Thank you! Your review is pending approval.");
+        } else {
+            toast.error(isAr ? "حدث خطأ. حاول مرة أخرى." : "Something went wrong. Please try again.");
         }
         setSubmitting(false);
     };

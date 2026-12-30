@@ -1,5 +1,6 @@
 import React, { useState, useEffect, Suspense, lazy, useRef } from 'react';
 import './ContactForm.css';
+import toast from 'react-hot-toast';
 import { useGlobal } from '../context/GlobalContext';
 import { supabase, fetchWithCache } from '../Supabase';
 import { FaUser, FaEnvelope, FaPen, FaCommentDots, FaCheckCircle, FaExclamationCircle } from 'react-icons/fa';
@@ -77,6 +78,8 @@ const ContactForm = () => {
             if (!error) {
                 setIsSubmitted(true);
                 setFormData({ fullName: '', email: '', subject: '', message: '' });
+            } else {
+                toast.error(isAr ? "حدث خطأ. حاول مرة أخرى." : "Something went wrong. Please try again.");
             }
             setIsLoading(false);
         }

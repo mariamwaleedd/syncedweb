@@ -18,8 +18,8 @@ export const fetchWithCache = async (cacheKey, fetchPromise, onData) => {
         if (data) {
             const newDataString = JSON.stringify(data);
             if (newDataString !== cached) {
-                localStorage.setItem(cacheKey, newDataString);
                 onData(data);
+                localStorage.setItem(cacheKey, newDataString);
             }
         } else if (error) {
             console.error('Supabase fetch error:', error);

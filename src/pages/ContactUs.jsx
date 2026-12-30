@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import './ContactUs.css';
 import { supabase, fetchWithCache } from '../Supabase';
+import toast from 'react-hot-toast';
 import { useGlobal } from '../context/GlobalContext';
 import { FaEnvelope, FaPhoneAlt, FaMapMarkerAlt, FaFacebookF, FaTwitter, FaInstagram, FaLinkedinIn, FaYoutube } from 'react-icons/fa';
 import { IoSend, IoCheckmarkCircle } from 'react-icons/io5';
@@ -59,6 +60,8 @@ const ContactUs = () => {
             setSubmitted(true);
             setFormData({ name: '', email: '', subject: '', message: '' });
             setTimeout(() => setSubmitted(false), 5000);
+        } else {
+            toast.error(isAr ? "حدث خطأ. حاول مرة أخرى." : "Something went wrong. Please try again.");
         }
         setLoading(false);
     };

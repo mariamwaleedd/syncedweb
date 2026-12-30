@@ -2,7 +2,6 @@ import React, { useEffect, useState, useRef } from 'react';
 import toast from 'react-hot-toast';
 import './FAQPage.css';
 import TopSections from '../common/TopSections';
-import Footer from '../common/Footer';
 import NavBar from '../common/NavBar';
 import { supabase, fetchWithCache } from '../Supabase';
 import { useGlobal } from '../context/GlobalContext';
@@ -69,6 +68,8 @@ const FAQPage = () => {
         if (!error) {
             setUserQuestion('');
             toast.success(isAr ? "تم إرسال سؤالك بنجاح!" : "Your question was sent successfully!");
+        } else {
+            toast.error(isAr ? "حدث خطأ. حاول مرة أخرى." : "Something went wrong. Please try again.");
         }
         setIsSubmitting(false);
     };

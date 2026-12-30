@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import './Process.css';
 import { supabase, fetchWithCache } from '../Supabase';
+import LazyModel from '../common/LazyModel';
 import { useGlobal } from '../context/GlobalContext';
 import alarmClockModel from '../3d/alarm_clock.glb';
 
@@ -31,10 +32,13 @@ const Process = () => {
             { threshold: 0.1 }
         );
 
-        if (sectionRef.current) observer.observe(sectionRef.current);
+        const section = sectionRef.current;
+        if (section) observer.observe(section);
 
         const handleMouseMove = (e) => {
             if (!modelRef.current) return;
+            const box = modelRef.current.getBoundingClientRect();
+            if (box.bottom < 0 || box.top > window.innerHeight) return;
             const x = (e.clientX / window.innerWidth) - 0.5;
             const y = (e.clientY / window.innerHeight) - 0.5;
             
@@ -47,7 +51,7 @@ const Process = () => {
         window.addEventListener('mousemove', handleMouseMove);
 
         return () => {
-            if (sectionRef.current) observer.unobserve(sectionRef.current);
+            observer.disconnect();
             window.removeEventListener('mousemove', handleMouseMove);
         };
     }, []);
@@ -69,7 +73,7 @@ const Process = () => {
                 </div>
                 
                 <div className={`process-model-container ${inView ? 'animate-header' : ''}`}>
-                    <model-viewer loading="lazy" 
+                    <LazyModel 
                         ref={modelRef}
                         src={alarmClockModel} 
                         ar 
@@ -79,7 +83,7 @@ const Process = () => {
                         autoplay 
                         disable-zoom
                         interaction-prompt="none">
-                    </model-viewer>
+                    </LazyModel>
                 </div>
             </div>
 

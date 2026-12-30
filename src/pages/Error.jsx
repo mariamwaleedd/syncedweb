@@ -1,8 +1,6 @@
 import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import './Error.css';
-import NavBar from '../common/NavBar';
-import Footer from '../common/Footer';
 import { useGlobal } from '../context/GlobalContext';
 import { FaHome, FaExclamationTriangle, FaHeartbeat } from 'react-icons/fa';
 

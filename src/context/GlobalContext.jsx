@@ -3,8 +3,8 @@ import React, { createContext, useState, useContext, useEffect } from 'react';
 const GlobalContext = createContext();
 
 export const GlobalProvider = ({ children }) => {
-    const [isAr, setIsAr] = useState(false);
-    const [isDark, setIsDark] = useState(true);
+    const [isAr, setIsAr] = useState(() => localStorage.getItem('synced_web_lang') === 'ar');
+    const [isDark, setIsDark] = useState(() => localStorage.getItem('synced_web_theme') !== 'light');
 
     const toggleLang = () => setIsAr(prev => !prev);
     const toggleTheme = () => setIsDark(prev => !prev);
@@ -12,10 +12,12 @@ export const GlobalProvider = ({ children }) => {
     useEffect(() => {
         document.documentElement.dir = isAr ? 'rtl' : 'ltr';
         document.documentElement.lang = isAr ? 'ar' : 'en';
+        localStorage.setItem('synced_web_lang', isAr ? 'ar' : 'en');
     }, [isAr]);
 
     useEffect(() => {
         document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+        localStorage.setItem('synced_web_theme', isDark ? 'dark' : 'light');
     }, [isDark]);
 
     return (

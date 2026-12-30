@@ -5,7 +5,7 @@ import { supabase, fetchWithCache } from '../Supabase';
 import { useGlobal } from '../context/GlobalContext';
 import { 
     FaStethoscope, FaInfoCircle, FaCheck, FaLightbulb, 
-    FaRocket, FaUsers, FaArrowRight, FaChartLine,
+    FaRocket, FaUsers, FaChartLine,
     FaCommentDots, FaVideo, FaShareAlt, FaCalendarAlt, 
     FaPrescriptionBottle, FaBell 
 } from 'react-icons/fa';
